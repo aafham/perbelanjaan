@@ -20,6 +20,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   initEventListeners();
   populateMonthOptions();
   renderAll();
+  setDefaultDate();
 });
 
 async function loadData() {
@@ -70,12 +71,38 @@ function initEventListeners() {
 
   document.getElementById('importFile').addEventListener('change', handleImportPreview);
   document.getElementById('importReplace').addEventListener('change', handleImportPreview);
+
+  document.querySelectorAll('[data-dismiss]').forEach(btn => {
+    btn.addEventListener('click', () => closeModal(btn.dataset.dismiss));
+  });
+
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) closeModal(overlay.id);
+    });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-overlay.show').forEach(m => closeModal(m.id));
+    }
+  });
+}
+
+function setDefaultDate() {
+  document.getElementById('inputDate').value = new Date().toISOString().split('T')[0];
 }
 
 function populateMonthOptions() {
   const months = getAvailableMonths();
   const filterMonth = document.getElementById('filterMonth');
   const breakdownMonth = document.getElementById('breakdownMonth');
+
+  const currentFilterMonth = filterMonth.value;
+  const currentBreakdownMonth = breakdownMonth.value;
+
+  filterMonth.innerHTML = '<option value="">Semua Bulan</option>';
+  breakdownMonth.innerHTML = '';
 
   months.forEach(m => {
     const opt1 = new Option(m.label, m.value);
@@ -91,6 +118,7 @@ function populateMonthOptions() {
     breakdownMonth.value = months[0].value;
   }
 
+  filterMonth.value = currentFilterMonth;
   populateCategoryFilter();
 }
 
@@ -154,23 +182,25 @@ function renderTable() {
     tbody.innerHTML = '';
     table.style.display = 'none';
     emptyState.style.display = 'block';
+    emptyState.hidden = false;
     return;
   }
 
   table.style.display = 'table';
   emptyState.style.display = 'none';
+  emptyState.hidden = true;
 
   tbody.innerHTML = filtered.map(e => `
     <tr data-id="${e.id}">
       <td>${formatDate(e.date)}</td>
-      <td class="text-end fw-medium">RM ${e.amount.toFixed(2)}</td>
+      <td class="amount">RM ${e.amount.toFixed(2)}</td>
       <td><span class="badge" style="background: ${categoryColors[e.category]}">${e.category}</span></td>
-      <td class="text-truncate-20">${escapeHtml(e.note || '-')}</td>
-      <td class="text-end">
-        <button class="btn btn-sm btn-outline-primary btn-action" onclick="editExpense('${e.id}')" title="Ubah">
+      <td class="note-cell">${escapeHtml(e.note || '-')}</td>
+      <td class="actions-cell">
+        <button class="action-btn edit" onclick="editExpense('${e.id}')" aria-label="Ubah rekod ${escapeHtml(e.category)} RM ${e.amount.toFixed(2)}" title="Ubah">
           <i class="bi bi-pencil"></i>
         </button>
-        <button class="btn btn-sm btn-outline-danger btn-action" onclick="deleteExpense('${e.id}')" title="Padam">
+        <button class="action-btn delete" onclick="deleteExpense('${e.id}')" aria-label="Padam rekod ${escapeHtml(e.category)} RM ${e.amount.toFixed(2)}" title="Padam">
           <i class="bi bi-trash"></i>
         </button>
       </td>
@@ -207,10 +237,11 @@ function renderStats() {
 function renderCategoryBreakdown() {
   const month = document.getElementById('breakdownMonth').value;
   const container = document.getElementById('categoryList');
+  const emptyState = document.getElementById('breakdownEmpty');
 
   const monthExpenses = expenses.filter(e => e.date.startsWith(month));
   if (monthExpenses.length === 0) {
-    container.innerHTML = '<p class="text-muted text-center mb-0">Tiada data untuk bulan ini</p>';
+    container.innerHTML = '<p class="empty-state" id="breakdownEmpty">Tiada data untuk bulan ini</p>';
     return;
   }
 
@@ -227,14 +258,14 @@ function renderCategoryBreakdown() {
     const percent = ((amount / grandTotal) * 100).toFixed(1);
     const color = categoryColors[cat] || '#6b7280';
     return `
-      <div class="category-item">
+      <div class="category-row" role="listitem">
         <div class="category-info">
-          <span class="category-color" style="background: ${color}"></span>
+          <span class="category-dot" style="background: ${color}" aria-hidden="true"></span>
           <span class="category-name">${cat}</span>
         </div>
-        <div>
-          <span class="category-amount">RM ${amount.toFixed(2)}</span>
-          <span class="category-percent">(${percent}%)</span>
+        <div class="category-meta">
+          <span class="category-amount mono">RM ${amount.toFixed(2)}</span>
+          <span class="category-percent">${percent}%</span>
         </div>
       </div>
     `;
@@ -282,10 +313,10 @@ function editExpense(id) {
   document.getElementById('inputCategory').value = expense.category;
   document.getElementById('inputNote').value = expense.note || '';
 
-  document.getElementById('formTitle').innerHTML = '<i class="bi bi-pencil-square me-2"></i>Ubah Rekod';
-  document.getElementById('btnSubmit').innerHTML = '<i class="bi bi-save me-1"></i>Kemaskini';
-  document.getElementById('btnCancelEdit').classList.remove('d-none');
-  document.getElementById('formCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document.getElementById('form-title').innerHTML = '<i class="bi bi-pencil-square"></i> Ubah Rekod';
+  document.getElementById('btnSubmit').innerHTML = '<i class="bi bi-check-lg"></i> Kemaskini';
+  document.getElementById('btnCancelEdit').style.display = 'inline-flex';
+  document.getElementById('form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function cancelEdit() {
@@ -295,10 +326,10 @@ function cancelEdit() {
 function resetForm() {
   document.getElementById('expenseForm').reset();
   document.getElementById('editId').value = '';
-  document.getElementById('formTitle').innerHTML = '<i class="bi bi-plus-circle me-2"></i>Tambah Rekod';
-  document.getElementById('btnSubmit').innerHTML = '<i class="bi bi-save me-1"></i>Simpan';
-  document.getElementById('btnCancelEdit').classList.add('d-none');
-  document.getElementById('inputDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('form-title').innerHTML = '<i class="bi bi-plus-circle"></i> Tambah Rekod';
+  document.getElementById('btnSubmit').innerHTML = '<i class="bi bi-check-lg"></i> Simpan';
+  document.getElementById('btnCancelEdit').style.display = 'none';
+  setDefaultDate();
 }
 
 function deleteExpense(id) {
@@ -306,8 +337,8 @@ function deleteExpense(id) {
   if (!expense) return;
 
   deleteId = id;
-  document.getElementById('deletePreview').textContent = `${formatDate(expense.date)} - RM ${expense.amount.toFixed(2)} - ${expense.category}`;
-  new bootstrap.Modal(document.getElementById('deleteModal')).show();
+  document.getElementById('deletePreview').textContent = `${formatDate(expense.date)}  •  RM ${expense.amount.toFixed(2)}  •  ${expense.category}`;
+  openModal('deleteModal');
 }
 
 function confirmDelete() {
@@ -317,7 +348,7 @@ function confirmDelete() {
     renderAll();
     deleteId = null;
   }
-  bootstrap.Modal.getInstance(document.getElementById('deleteModal')).hide();
+  closeModal('deleteModal');
 }
 
 function clearFilters() {
@@ -368,7 +399,7 @@ function handleFileImport(e) {
       }
       document.getElementById('importPreview').innerHTML = `Akan import <strong>${importData.length}</strong> rekod.`;
       document.getElementById('importPreview').classList.remove('d-none');
-      new bootstrap.Modal(document.getElementById('importModal')).show();
+      openModal('importModal');
     } catch (err) {
       alert('Ralat membaca fail: ' + err.message);
     }
@@ -479,8 +510,28 @@ function confirmImport() {
   document.getElementById('importFile').value = '';
   document.getElementById('importReplace').checked = false;
   document.getElementById('importPreview').classList.add('d-none');
-  bootstrap.Modal.getInstance(document.getElementById('importModal')).hide();
+  closeModal('importModal');
   renderAll();
+}
+
+function openModal(id) {
+  const modal = document.getElementById(id);
+  if (modal) {
+    modal.hidden = false;
+    requestAnimationFrame(() => modal.classList.add('show'));
+    document.body.style.overflow = 'hidden';
+  }
+}
+
+function closeModal(id) {
+  const modal = document.getElementById(id);
+  if (modal) {
+    modal.classList.remove('show');
+    modal.addEventListener('transitionend', () => {
+      modal.hidden = true;
+      document.body.style.overflow = '';
+    }, { once: true });
+  }
 }
 
 window.editExpense = editExpense;
