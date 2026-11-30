@@ -1,0 +1,66 @@
+[
+  {
+    "id": "sample-1",
+    "date": "2026-11-01",
+    "amount": 12.50,
+    "category": "Makanan",
+    "note": "Makan pagi",
+    "createdAt": "2026-11-01T08:00:00.000Z"
+  },
+  {
+    "id": "sample-2",
+    "date": "2026-11-03",
+    "amount": 45.00,
+    "category": "Pengangkutan",
+    "note": "Minjak kereta",
+    "createdAt": "2026-11-03T10:30:00.000Z"
+  },
+  {
+    "id": "sample-3",
+    "date": "2026-11-05",
+    "amount": 28.90,
+    "category": "Makanan",
+    "note": "Makan tengah hari dengan kawan",
+    "createdAt": "2026-11-05T13:15:00.000Z"
+  },
+  {
+    "id": "sample-4",
+    "date": "2026-11-08",
+    "amount": 150.00,
+    "category": "Belian",
+    "note": "Kasut baru",
+    "createdAt": "2026-11-08T15:00:00.000Z"
+  },
+  {
+    "id": "sample-5",
+    "date": "2026-11-10",
+    "amount": 35.00,
+    "category": "Hiburan",
+    "note": "Langganan streaming",
+    "createdAt": "2026-11-10T20:00:00.000Z"
+  },
+  {
+    "id": "sample-6",
+    "date": "2026-10-15",
+    "amount": 22.00,
+    "category": "Makanan",
+    "note": "Makan malam",
+    "createdAt": "2026-10-15T19:30:00.000Z"
+  },
+  {
+    "id": "sample-7",
+    "date": "2026-10-20",
+    "amount": 80.00,
+    "category": "Kebajikan",
+    "note": "Ubat-ubatan",
+    "createdAt": "2026-10-20T11:00:00.000Z"
+  },
+  {
+    "id": "sample-8",
+    "date": "2026-10-25",
+    "amount": 15.00,
+    "category": "Pengangkutan",
+    "note": "Tiket bas",
+    "createdAt": "2026-10-25T08:45:00.000Z"
+  }
+]
