@@ -1,9 +1,10 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ms">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Perbelanjaan - Aplikasi jejak perbelanjaan peribadi yang ringkas dan elegan">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Rekod perbelanjaan peribadi dengan ringkasan dan pecahan kategori.">
+  <meta name="theme-color" content="#0b1220">
   <title>Perbelanjaan</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,200 +12,186 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#0f172a">
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1><i class="bi bi-wallet2"></i>Perbelanjaan</h1>
-      <div class="btn-group" role="group">
-        <button type="button" class="btn btn-secondary btn-sm btn-icon" id="btnExport" title="Eksport CSV" aria-label="Eksport CSV">
-          <i class="bi bi-download"></i>
-        </button>
-        <button type="button" class="btn btn-secondary btn-sm btn-icon" id="btnImport" title="Import CSV" aria-label="Import CSV">
-          <i class="bi bi-upload"></i>
-        </button>
-        <input type="file" id="fileImport" accept=".csv" class="d-none" aria-hidden="true">
+  <main class="container">
+    <header class="page-header">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true"><i class="bi bi-wallet2"></i></span>
+        <div>
+          <p class="eyebrow" data-i18n="app.eyebrow">PENGURUSAN KEWANGAN PERIBADI</p>
+          <h1 id="appTitle" data-i18n="app.title">Perbelanjaan</h1>
+        </div>
       </div>
+      <nav class="header-actions" aria-label="Tindakan aplikasi" data-i18n-aria="nav.actions">
+        <div class="display-controls">
+          <label class="language-control" for="languageSelect"><span data-i18n="language.label">Bahasa</span>
+            <select id="languageSelect" aria-label="Bahasa paparan" data-i18n-aria="language.select"><option value="ms">Bahasa Melayu</option><option value="en">English</option></select>
+          </label>
+          <button type="button" class="btn btn-quiet theme-toggle" id="themeToggle"><i class="bi bi-sun" aria-hidden="true"></i><span id="themeLabel">Mod cerah</span></button>
+        </div>
+        <button type="button" class="btn btn-secondary" id="btnImportCSV"><i class="bi bi-upload" aria-hidden="true"></i><span data-i18n="action.importCsv">Import CSV</span></button>
+        <button type="button" class="btn btn-secondary" id="btnExportCSV"><i class="bi bi-download" aria-hidden="true"></i><span data-i18n="action.exportCsv">Eksport CSV</span></button>
+        <button type="button" class="btn btn-quiet" id="btnBackupJSON"><i class="bi bi-shield-check" aria-hidden="true"></i><span data-i18n="action.backup">Sandaran JSON</span></button>
+        <button type="button" class="btn btn-quiet" id="btnRestoreJSON"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i><span data-i18n="action.restore">Pulih JSON</span></button>
+      </nav>
     </header>
 
-    <!-- Stats Grid -->
-    <div class="stats-grid" role="region" aria-label="Statistik perbelanjaan">
-      <article class="stat-card primary">
-        <div class="stat-value mono" id="totalMonthly">RM 0.00</div>
-        <div class="stat-label">Bulan Ini</div>
-      </article>
-      <article class="stat-card success">
-        <div class="stat-value mono" id="totalAll">RM 0.00</div>
-        <div class="stat-label">Keseluruhan</div>
-      </article>
-      <article class="stat-card info">
-        <div class="stat-value mono" id="categoryCount">0</div>
-        <div class="stat-label">Kategori</div>
-      </article>
-      <article class="stat-card warning">
-        <div class="stat-value mono" id="recordCount">0</div>
-        <div class="stat-label">Rekod</div>
-      </article>
-    </div>
+    <div class="notice" id="appStatus" role="status" aria-live="polite" hidden></div>
+    <p class="privacy-note"><i class="bi bi-lock" aria-hidden="true"></i> <span data-i18n="app.privacy">Rekod disimpan dalam browser ini sahaja dan tidak disegerakkan ke peranti lain.</span></p>
 
-    <!-- Category Breakdown -->
-    <section class="breakdown-card" aria-labelledby="breakdown-title">
-      <header class="breakdown-header">
-        <h2 id="breakdown-title"><i class="bi bi-pie-chart-fill"></i> Pecahan Kategori</h2>
-        <select class="form-field-select" id="breakdownMonth" aria-label="Pilih bulan untuk pecahan kategori" style="width: auto; padding: 0.5rem 2rem 0.5rem 0.75rem; font-size: 0.8125rem;">
-        </select>
-      </header>
-      <div class="breakdown-body" id="categoryList" role="list" aria-label="Senarai pecahan kategori">
-        <p class="empty-state" id="breakdownEmpty">Tiada data untuk bulan ini</p>
-      </div>
+    <section class="stats-grid" aria-label="Ringkasan perbelanjaan" data-i18n-aria="stats.summary">
+      <article class="stat-card stat-monthly">
+        <span class="stat-icon" aria-hidden="true"><i class="bi bi-calendar2-month"></i></span>
+        <div><p class="stat-label" data-i18n="stats.month">Jumlah bulan ini</p><p class="stat-value mono" id="totalMonthly">RM 0.00</p></div>
+      </article>
+      <article class="stat-card stat-total">
+        <span class="stat-icon" aria-hidden="true"><i class="bi bi-wallet"></i></span>
+        <div><p class="stat-label" data-i18n="stats.total">Jumlah keseluruhan</p><p class="stat-value mono" id="totalAll">RM 0.00</p></div>
+      </article>
+      <article class="stat-card stat-categories">
+        <span class="stat-icon" aria-hidden="true"><i class="bi bi-grid"></i></span>
+        <div><p class="stat-label" data-i18n="stats.categories">Kategori</p><p class="stat-value" id="categoryCount">0</p></div>
+      </article>
+      <article class="stat-card stat-records">
+        <span class="stat-icon" aria-hidden="true"><i class="bi bi-receipt"></i></span>
+        <div><p class="stat-label" data-i18n="stats.records">Rekod</p><p class="stat-value" id="recordCount">0</p></div>
+      </article>
     </section>
 
-    <!-- Filter Card -->
-    <section class="filter-card" aria-labelledby="filter-title">
-      <div class="filter-body">
-        <form id="filterForm" class="filter-form" aria-label="Tapis rekod perbelanjaan">
-          <div class="form-field">
-            <label for="filterMonth">Bulan</label>
-            <select id="filterMonth" aria-label="Tapis mengikut bulan">
-              <option value="">Semua Bulan</option>
-            </select>
-          </div>
-          <div class="form-field">
-            <label for="filterCategory">Kategori</label>
-            <select id="filterCategory" aria-label="Tapis mengikut kategori">
-              <option value="">Semua Kategori</option>
-            </select>
-          </div>
-          <button type="button" class="btn btn-ghost btn-sm btn-clear" id="btnClearFilter" aria-label="Kosongkan penapis">
-            <i class="bi bi-x-lg me-1"></i>Kosongkan
-          </button>
-        </form>
-      </div>
-    </section>
+    <div class="content-grid">
+      <section class="panel breakdown-card" aria-labelledby="breakdown-title">
+        <div class="panel-heading">
+          <div><p class="eyebrow" data-i18n="breakdown.eyebrow">ANALISIS</p><h2 id="breakdown-title" data-i18n="breakdown.title">Pecahan kategori</h2></div>
+          <label class="visually-hidden" for="breakdownMonth" data-i18n="breakdown.month">Bulan pecahan kategori</label>
+          <select id="breakdownMonth" class="compact-select"></select>
+        </div>
+        <div class="breakdown-body" id="categoryList" role="list" aria-label="Pecahan mengikut kategori" data-i18n-aria="breakdown.list"></div>
+      </section>
 
-    <!-- Expense Form Card -->
-    <section class="form-card" aria-labelledby="form-title">
-      <header class="form-header">
-        <h2 id="form-title"><i class="bi bi-plus-circle"></i> Tambah Rekod</h2>
-        <button type="button" class="btn btn-ghost btn-sm" id="btnCancelEdit" aria-label="Batal mengubah" style="display: none;">
-          <i class="bi bi-x-lg me-1"></i>Batal
-        </button>
-      </header>
-      <div class="form-body">
+      <section class="panel filter-card" aria-labelledby="filter-title">
+        <div class="panel-heading compact-heading">
+          <div><p class="eyebrow" data-i18n="filter.eyebrow">CARI & TAPIS</p><h2 id="filter-title" data-i18n="filter.title">Cari rekod</h2></div>
+          <button type="button" class="btn btn-quiet btn-sm" id="btnClearFilter"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> <span data-i18n="filter.clear">Kosongkan</span></button>
+        </div>
+        <div class="filter-form">
+          <div class="form-field">
+            <label for="filterQuery" data-i18n="filter.query">Nota atau kategori</label>
+            <div class="input-with-icon"><i class="bi bi-search" aria-hidden="true"></i><input type="search" id="filterQuery" placeholder="Contoh: makan tengah hari" data-i18n-placeholder="filter.queryPlaceholder"></div>
+          </div>
+          <div class="filter-row">
+            <div class="form-field">
+              <label for="filterMonth" data-i18n="filter.month">Bulan</label>
+              <select id="filterMonth"><option value="">Semua bulan</option></select>
+            </div>
+            <div class="form-field">
+              <label for="filterCategory" data-i18n="filter.category">Kategori</label>
+              <select id="filterCategory"><option value="">Semua kategori</option></select>
+            </div>
+          </div>
+          <p class="filter-summary" id="filterSummary" aria-live="polite">Menunjukkan 0 rekod</p>
+        </div>
+      </section>
+
+      <section class="panel form-card" id="expense-panel" aria-labelledby="form-title">
+        <div class="panel-heading compact-heading">
+          <div><p class="eyebrow" data-i18n="form.eyebrow">REKOD BARU</p><h2 id="form-title" data-i18n="form.title">Tambah rekod</h2></div>
+          <button type="button" class="btn btn-quiet btn-sm" id="btnCancelEdit" hidden><i class="bi bi-x-lg" aria-hidden="true"></i> <span data-i18n="form.cancelEdit">Batal ubah</span></button>
+        </div>
         <form id="expenseForm" class="expense-form" novalidate>
           <input type="hidden" id="editId">
-
-          <div class="form-field">
-            <label for="inputDate">Tarikh <span aria-hidden="true">*</span></label>
-            <input type="date" id="inputDate" required aria-required="true">
+          <div class="form-row">
+            <div class="form-field">
+              <label for="inputDate"><span data-i18n="form.date">Tarikh</span> <span class="required">*</span></label>
+              <input type="date" id="inputDate" required aria-describedby="inputDateError">
+              <small class="field-error" id="inputDateError"></small>
+            </div>
+            <div class="form-field">
+              <label for="inputAmount"><span data-i18n="form.amount">Jumlah (RM)</span> <span class="required">*</span></label>
+              <div class="currency-input"><span aria-hidden="true">RM</span><input type="text" id="inputAmount" inputmode="decimal" autocomplete="off" placeholder="0.00" required aria-describedby="inputAmountError"></div>
+              <small class="field-error" id="inputAmountError"></small>
+            </div>
           </div>
-
           <div class="form-field">
-            <label for="inputAmount">Jumlah (RM) <span aria-hidden="true">*</span></label>
-            <input type="number" id="inputAmount" step="0.01" min="0.01" required aria-required="true" placeholder="0.00">
-          </div>
-
-          <div class="form-field full-width">
-            <label for="inputCategory">Kategori <span aria-hidden="true">*</span></label>
-            <select id="inputCategory" required aria-required="true">
-              <option value="">Pilih kategori</option>
-              <option value="Makanan" data-color="#ef4444">🍔 Makanan</option>
-              <option value="Pengangkutan" data-color="#f97316">🚌 Pengangkutan</option>
-              <option value="Kebajikan" data-color="#22c55e">🏥 Kebajikan</option>
-              <option value="Hiburan" data-color="#8b5cf6">🎮 Hiburan</option>
-              <option value="Belian" data-color="#ec4899">🛍️ Belian</option>
-              <option value="Lain-lain" data-color="#6b7280">📦 Lain-lain</option>
+            <label for="inputCategory"><span data-i18n="form.category">Kategori</span> <span class="required">*</span></label>
+            <select id="inputCategory" required aria-describedby="inputCategoryError">
+              <option value="" data-i18n="form.chooseCategory">Pilih kategori</option>
+              <option value="Makanan" data-i18n="category.Makanan">Makanan</option>
+              <option value="Pengangkutan" data-i18n="category.Pengangkutan">Pengangkutan</option>
+              <option value="Kebajikan" data-i18n="category.Kebajikan">Kesihatan & kebajikan</option>
+              <option value="Hiburan" data-i18n="category.Hiburan">Hiburan</option>
+              <option value="Belian" data-i18n="category.Belian">Belian</option>
+              <option value="Lain-lain" data-i18n="category.Lain-lain">Lain-lain</option>
             </select>
+            <small class="field-error" id="inputCategoryError"></small>
           </div>
-
-          <div class="form-field full-width">
-            <label for="inputNote">Nota</label>
-            <input type="text" id="inputNote" placeholder="Catatan ringkas (pilihan)" maxlength="100">
-            <small>Maksimum 100 aksara</small>
+          <div class="form-field">
+            <label for="inputNote"><span data-i18n="form.note">Nota</span> <span class="optional" data-i18n="form.optional">Pilihan</span></label>
+            <input type="text" id="inputNote" maxlength="100" placeholder="Catatan ringkas" data-i18n-placeholder="form.notePlaceholder">
+            <small class="field-hint" data-i18n="form.noteHint">Maksimum 100 aksara</small>
           </div>
-
-          <div class="form-actions">
-            <button type="submit" class="btn btn-primary" id="btnSubmit">
-              <i class="bi bi-check-lg"></i> Simpan
-            </button>
-          </div>
+          <button type="submit" class="btn btn-primary submit-button" id="btnSubmit"><i class="bi bi-plus-lg" aria-hidden="true"></i> <span data-i18n="form.submit">Simpan rekod</span></button>
+          <p class="form-feedback" id="formFeedback" role="status" aria-live="polite"></p>
         </form>
-      </div>
-    </section>
+      </section>
+    </div>
 
-    <!-- Expense Table Card -->
-    <section class="table-card" aria-labelledby="table-title">
-      <div class="table-responsive">
-        <table id="expenseTable" role="table" aria-label="Senarai perbelanjaan">
-          <thead>
-            <tr>
-              <th scope="col">Tarikh</th>
-              <th scope="col" class="amount">Jumlah</th>
-              <th scope="col">Kategori</th>
-              <th scope="col">Nota</th>
-              <th scope="col" style="width: 80px;">Tindakan</th>
-            </tr>
-          </thead>
-          <tbody id="expenseBody" aria-live="polite">
-          </tbody>
+    <section class="panel table-card" aria-labelledby="table-title">
+      <div class="panel-heading table-heading">
+        <div><p class="eyebrow" data-i18n="table.eyebrow">SEJARAH</p><h2 id="table-title" data-i18n="table.title">Senarai perbelanjaan</h2></div>
+        <p class="table-context" id="tableContext">Semua rekod anda</p>
+      </div>
+      <div class="table-wrap">
+        <table id="expenseTable">
+          <thead><tr><th scope="col" data-i18n="form.date">Tarikh</th><th scope="col" class="amount" data-i18n="form.amountShort">Jumlah</th><th scope="col" data-i18n="form.category">Kategori</th><th scope="col" data-i18n="form.note">Nota</th><th scope="col"><span class="visually-hidden" data-i18n="table.actions">Tindakan</span></th></tr></thead>
+          <tbody id="expenseBody"></tbody>
         </table>
       </div>
-      <div class="table-empty" id="emptyState" style="display: none;" aria-hidden="true">
-        <i class="bi bi-receipt-cutoff"></i>
-        <p>Tiada rekod perbelanjaan.<br>Klik butang <strong>Tambah Rekod</strong> untuk mula.</p>
+      <div class="empty-state" id="emptyState" hidden>
+        <span class="empty-icon" aria-hidden="true"><i class="bi bi-receipt-cutoff"></i></span>
+        <h3 id="emptyTitle">Belum ada rekod</h3>
+        <p id="emptyMessage">Tambah perbelanjaan pertama anda menggunakan borang di atas.</p>
+        <button type="button" class="btn btn-quiet" id="btnGoToForm"><i class="bi bi-plus-lg" aria-hidden="true"></i> <span data-i18n="form.addRecord">Tambah rekod</span></button>
       </div>
+    </section>
+
+    <footer class="page-footer" data-i18n="app.footer">Perbelanjaan peribadi, disimpan secara setempat dalam browser anda.</footer>
+  </main>
+
+  <div class="modal-overlay" id="importModal" role="dialog" aria-modal="true" aria-labelledby="import-title" aria-describedby="import-description" hidden>
+    <section class="modal" tabindex="-1">
+      <header class="modal-header"><div><p class="eyebrow" data-i18n="import.eyebrow">IMPORT DATA</p><h2 id="import-title" data-i18n="action.importCsv">Import CSV</h2></div><button type="button" class="icon-button" aria-label="Tutup import CSV" data-i18n-aria="modal.close" data-close-modal="importModal"><i class="bi bi-x-lg" aria-hidden="true"></i></button></header>
+      <div class="modal-body">
+        <p id="import-description" class="modal-description" data-i18n="import.description">Pilih fail CSV. Lajur Tarikh, Jumlah dan Kategori diperlukan; Nota dan ID adalah pilihan.</p>
+        <div class="form-field"><label for="csvFile" data-i18n="import.file">Fail CSV</label><input type="file" id="csvFile" accept=".csv,text/csv"></div>
+        <label class="check-row"><input type="checkbox" id="csvReplace"><span data-i18n="import.replace">Gantikan semua rekod semasa</span></label>
+        <div class="preview" id="csvPreview" hidden aria-live="polite"><p class="preview-summary" id="csvPreviewSummary"></p><ul class="issue-list" id="csvIssues"></ul></div>
+      </div>
+      <footer class="modal-footer"><button type="button" class="btn btn-secondary" data-close-modal="importModal" data-i18n="action.cancel">Batal</button><button type="button" class="btn btn-primary" id="confirmCsvImport" disabled><i class="bi bi-upload" aria-hidden="true"></i> <span data-i18n="import.confirm">Import rekod</span></button></footer>
     </section>
   </div>
 
-  <!-- Import Modal -->
-  <div class="modal-overlay" id="importModal" role="dialog" aria-modal="true" aria-labelledby="import-title" hidden>
-    <div class="modal">
-      <header class="modal-header">
-        <h3 id="import-title"><i class="bi bi-upload"></i> Import CSV</h3>
-        <button type="button" class="modal-close" aria-label="Tutup" data-dismiss="importModal">
-          <i class="bi bi-x-lg"></i>
-        </button>
-      </header>
+  <div class="modal-overlay" id="restoreModal" role="dialog" aria-modal="true" aria-labelledby="restore-title" aria-describedby="restore-description" hidden>
+    <section class="modal" tabindex="-1">
+      <header class="modal-header"><div><p class="eyebrow" data-i18n="restore.eyebrow">PULIHKAN DATA</p><h2 id="restore-title" data-i18n="restore.title">Pulih daripada JSON</h2></div><button type="button" class="icon-button" aria-label="Tutup pemulihan JSON" data-i18n-aria="modal.close" data-close-modal="restoreModal"><i class="bi bi-x-lg" aria-hidden="true"></i></button></header>
       <div class="modal-body">
-        <p style="color: var(--fg-muted); font-size: 0.8125rem; margin-bottom: 1rem;">Pilih fail CSV untuk import. Rekod sedia ada akan dikekalkan, rekod baharu akan ditambah.</p>
-        <div class="form-field">
-          <label for="importFile">Fail CSV</label>
-          <input type="file" id="importFile" accept=".csv" required>
-        </div>
-        <div class="form-check">
-          <input type="checkbox" id="importReplace" class="form-check-input">
-          <label class="form-check-label" for="importReplace">Gantikan semua data sedia ada</label>
-        </div>
-        <div class="import-preview d-none" id="importPreview" role="status" aria-live="polite"></div>
+        <p id="restore-description" class="modal-description" data-i18n="restore.description">Pilih fail sandaran JSON daripada app Perbelanjaan. Semak pratonton sebelum menggantikan rekod browser ini.</p>
+        <div class="form-field"><label for="jsonFile" data-i18n="restore.file">Fail sandaran JSON</label><input type="file" id="jsonFile" accept=".json,application/json"></div>
+        <div class="preview" id="jsonPreview" hidden aria-live="polite"><p class="preview-summary" id="jsonPreviewSummary"></p><ul class="issue-list" id="jsonIssues"></ul></div>
       </div>
-      <footer class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-dismiss="importModal">Batal</button>
-        <button type="button" class="btn btn-primary" id="btnConfirmImport">Import</button>
-      </footer>
-    </div>
+      <footer class="modal-footer"><button type="button" class="btn btn-secondary" data-close-modal="restoreModal" data-i18n="action.cancel">Batal</button><button type="button" class="btn btn-primary" id="confirmJsonRestore" disabled><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> <span data-i18n="restore.confirm">Pulih dan gantikan</span></button></footer>
+    </section>
   </div>
 
-  <!-- Delete Confirmation Modal -->
-  <div class="modal-overlay" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="delete-title" hidden>
-    <div class="modal">
-      <header class="modal-header">
-        <h3 id="delete-title"><i class="bi bi-trash"></i> Padam Rekod</h3>
-        <button type="button" class="modal-close" aria-label="Tutup" data-dismiss="deleteModal">
-          <i class="bi bi-x-lg"></i>
-        </button>
-      </header>
-      <div class="modal-body">
-        <p style="margin-bottom: 1rem;">Adakah anda pasti ingin memadam rekod ini?</p>
-        <div class="delete-preview" id="deletePreview" role="status"></div>
-      </div>
-      <footer class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-dismiss="deleteModal">Batal</button>
-        <button type="button" class="btn btn-danger" id="btnConfirmDelete">Padam</button>
-      </footer>
-    </div>
+  <div class="modal-overlay" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="delete-title" aria-describedby="delete-description" hidden>
+    <section class="modal modal-small" tabindex="-1">
+      <header class="modal-header"><div><p class="eyebrow" data-i18n="delete.eyebrow">PADAM REKOD</p><h2 id="delete-title" data-i18n="delete.title">Sahkan padaman</h2></div><button type="button" class="icon-button" aria-label="Tutup pengesahan padam" data-i18n-aria="modal.close" data-close-modal="deleteModal"><i class="bi bi-x-lg" aria-hidden="true"></i></button></header>
+      <div class="modal-body"><p id="delete-description" class="modal-description" data-i18n="delete.description">Rekod ini akan dipadam daripada browser ini.</p><p class="delete-preview" id="deletePreview"></p></div>
+      <footer class="modal-footer"><button type="button" class="btn btn-secondary" data-close-modal="deleteModal" data-i18n="action.cancel">Batal</button><button type="button" class="btn btn-danger" id="confirmDelete"><i class="bi bi-trash" aria-hidden="true"></i> <span data-i18n="delete.confirm">Padam rekod</span></button></footer>
+    </section>
   </div>
 
+  <script src="expense-core.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
